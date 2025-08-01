@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>تعديل ملف PDF - إضافة نص</title>
+  <script src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js"></script>
+  <style>
+    body {
+      font-family: Arial;
+      direction: rtl;
+      text-align: center;
+      padding: 20px;
+      background-color: #f9f9f9;
+    }
+    input, button, textarea {
+      margin: 10px;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>✏️ تعديل ملف PDF</h1>
+
+  <input type="file" id="pdfInput" accept="application/pdf" />
+  <br>
+  <textarea id="textToAdd" rows="3" cols="30" placeholder="النص الذي تريد إضافته"></textarea>
+  <br>
+  <button onclick="editPDF()">📄 تعديل الملف</button>
+  <br><br>
+  <a id="downloadLink" style="display:none;" download="modified.pdf">📥 تحميل الملف المعدل</a>
+
+  <script>
+    async function editPDF() {
+      const fileInput = document.getElementById('pdfInput');
+      const file = fileInput.files[0];
+      const text = document.getElementById('textToAdd').value;
+
+      if (!file || !text.trim()) {
+        alert("يرجى اختيار ملف PDF وكتابة النص الذي تريد إضافته");
+        return;
+      }
+
+      const arrayBuffer = await file.arrayBuffer();
+      const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer);
+      const pages = pdfDoc.getPages();
+      const firstPage = pages[0];
+
+      // تحديد موقع النص (من الأعلى اليسار)
+      firstPage.drawText(text, {
+        x: 50,
+        y: firstPage.getHeight() - 50,
+        size: 14,
+        color: PDFLib.rgb(0, 0, 0),
+      });
+
+      const modifiedBytes = await pdfDoc.save();
+      const blob = new Blob([modifiedBytes], { type: 'application/pdf' });
+      const blobUrl = URL.createObjectURL(blob);
+
+      const downloadLink = document.getElementById('downloadLink');
+      downloadLink.href = blobUrl;
+      downloadLink.style.display = "inline-block";
+      downloadLink.textContent = "📥 تحميل الملف المعدل";
+    }
+  </script>
+
+</body>
+</html>
